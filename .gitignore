@@ -40,3 +40,15 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+
+# Next.js / TypeScript
+*.tsbuildinfo
+next-env.d.ts
+*.pem
+
+# Yarn
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions

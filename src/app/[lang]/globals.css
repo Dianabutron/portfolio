@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
-/* Paleta oscura con acentos naranja/ámbar */
-:root {
+/* El modo oscuro se activa con data-theme="dark" en <html> */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Modo oscuro (por defecto): casi negro con naranja y ámbar */
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
   --background: #0c0a09;
   --surface: #171311;
@@ -11,6 +15,25 @@
   --accent: #ff6a13;
   --accent-light: #ffb03a;
   --accent-deep: #b9370c;
+  --accent-strong: #ffb03a; /* acento para texto pequeño */
+  --on-accent: #140b06; /* texto sobre degradado naranja */
+  --glow: rgb(255 106 19 / 0.35);
+}
+
+/* Modo claro: crema cálido con los mismos naranjas, más profundos para que se lean bien */
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #fbf6f0;
+  --surface: #ffffff;
+  --foreground: #1c130e;
+  --muted: #6e6058;
+  --border: #ecdfd3;
+  --accent: #f0600f;
+  --accent-light: #ffa230;
+  --accent-deep: #b4360b;
+  --accent-strong: #b8420b;
+  --on-accent: #140b06;
+  --glow: rgb(240 96 15 / 0.18);
 }
 
 @theme inline {
@@ -22,6 +45,8 @@
   --color-accent: var(--accent);
   --color-accent-light: var(--accent-light);
   --color-accent-deep: var(--accent-deep);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -30,11 +55,12 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 ::selection {
   background: var(--accent);
-  color: var(--background);
+  color: var(--on-accent);
 }
 
 /* Texto con degradado naranja → ámbar */
@@ -47,5 +73,5 @@ body {
 
 /* Brillo suave en títulos */
 .titulo-brillo {
-  text-shadow: 0 0 24px rgb(255 106 19 / 0.35);
+  text-shadow: 0 0 24px var(--glow);
 }

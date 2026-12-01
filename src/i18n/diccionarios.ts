@@ -2,8 +2,8 @@ import type { Idioma } from "./config";
 
 const es = {
   meta: {
-    titulo: "Diana Butrón — Portafolio",
-    descripcion: "Portafolio personal de Diana Butrón: proyectos, experiencia y contacto.",
+    titulo: "Diana Butron Callisaya — Portafolio",
+    descripcion: "Portafolio personal de Diana Butron Callisaya: proyectos, experiencia y contacto.",
   },
   nav: { proyectos: "Proyectos", sobreMi: "Sobre mí", contacto: "Contacto" },
   inicio: {
@@ -31,8 +31,8 @@ export type Diccionario = typeof es;
 
 const en: Diccionario = {
   meta: {
-    titulo: "Diana Butrón — Portfolio",
-    descripcion: "Diana Butrón's personal portfolio: projects, experience and contact.",
+    titulo: "Diana Butron Callisaya — Portfolio",
+    descripcion: "Diana Butron Callisaya's personal portfolio: projects, experience and contact.",
   },
   nav: { proyectos: "Projects", sobreMi: "About", contacto: "Contact" },
   inicio: {

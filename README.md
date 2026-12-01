@@ -1,6 +1,6 @@
 # Portfolio
 
-Portafolio personal de Diana Butrón, hecho con [Next.js](https://nextjs.org) (App Router), TypeScript y Tailwind CSS, y desplegado en [Vercel](https://vercel.com).
+Portafolio personal de Diana Butron Callisaya, hecho con [Next.js](https://nextjs.org) (App Router), TypeScript y Tailwind CSS, y desplegado en [Vercel](https://vercel.com).
 
 ## Desarrollo local
 
@@ -63,4 +63,4 @@ La primera vez se usa el tema del sistema. Si el visitante lo cambia con el bot�
 
 ## Licencia
 
-© Diana Butrón. Todos los derechos reservados.
+© Diana Butron Callisaya. Todos los derechos reservados.

@@ -21,7 +21,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <header className="sticky top-0 z-20 border-b border-border bg-background/70 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a href="#inicio" className="shrink-0 font-semibold">
-            Diana <span className="text-accent">Butrón</span>
+            Diana <span className="text-accent">Butron Callisaya</span>
           </a>
           <div className="flex items-center gap-3 sm:gap-6">
             <ul className="hidden gap-6 text-sm text-muted sm:flex">
@@ -52,7 +52,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <div className="relative mx-auto max-w-4xl px-4 py-24 sm:px-6 sm:py-32">
             <p className="font-mono text-sm tracking-widest text-accent-strong uppercase">{t.inicio.saludo}</p>
             <h1 className="titulo-brillo mt-3 text-5xl font-bold tracking-tight sm:text-7xl">
-              Diana <span className="texto-degradado">Butrón</span>
+              Diana <span className="texto-degradado">Butron Callisaya</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-muted">{t.inicio.frase}</p>
             <div className="mt-10 flex flex-wrap gap-3">
@@ -147,7 +147,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </main>
 
       <footer className="border-t border-border">
-        <p className="mx-auto max-w-4xl px-4 py-8 text-sm text-muted sm:px-6">© Diana Butrón</p>
+        <p className="mx-auto max-w-4xl px-4 py-8 text-sm text-muted sm:px-6">© Diana Butron Callisaya</p>
       </footer>
     </>
   );

@@ -1,32 +1,51 @@
 @import "tailwindcss";
 
+/* Paleta oscura con acentos naranja/ámbar */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --muted: #5f5f5f;
-  --border: #e5e5e5;
+  color-scheme: dark;
+  --background: #0c0a09;
+  --surface: #171311;
+  --foreground: #f5efe8;
+  --muted: #a39b94;
+  --border: #2b2420;
+  --accent: #ff6a13;
+  --accent-light: #ffb03a;
+  --accent-deep: #b9370c;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-deep: var(--accent-deep);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --muted: #a1a1a1;
-    --border: #262626;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--background);
+}
+
+/* Texto con degradado naranja → ámbar */
+.texto-degradado {
+  background: linear-gradient(100deg, var(--accent-light), var(--accent) 55%, var(--accent-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Brillo suave en títulos */
+.titulo-brillo {
+  text-shadow: 0 0 24px rgb(255 106 19 / 0.35);
 }

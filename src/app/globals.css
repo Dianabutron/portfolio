@@ -18,6 +18,12 @@
   --accent-strong: #ffb03a; /* acento para texto pequeño */
   --on-accent: #140b06; /* texto sobre degradado naranja */
   --glow: rgb(255 106 19 / 0.35);
+  /* Charts (validated for color-vision deficiency on --surface) */
+  --chart-1: #ef5f10;
+  --chart-2: #4d8fe0;
+  --chart-text: var(--muted);
+  --chart-text-strong: var(--foreground);
+  --chart-grid: var(--border);
 }
 
 /* Modo claro: crema cálido con los mismos naranjas, más profundos para que se lean bien */
@@ -34,6 +40,11 @@
   --accent-strong: #b8420b;
   --on-accent: #140b06;
   --glow: rgb(240 96 15 / 0.18);
+  --chart-1: #e8590c;
+  --chart-2: #2f74c8;
+  --chart-text: var(--muted);
+  --chart-text-strong: var(--foreground);
+  --chart-grid: var(--border);
 }
 
 @theme inline {
@@ -74,4 +85,110 @@ body {
 /* Brillo suave en títulos */
 .titulo-brillo {
   text-shadow: 0 0 24px var(--glow);
+}
+
+/* ---------- Case-study Markdown ---------- */
+.case-md {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.case-md > * + * {
+  margin-top: 1rem;
+}
+.case-md strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.case-md em {
+  font-style: italic;
+}
+.case-md a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.case-md a:hover {
+  color: var(--accent);
+}
+.case-md code {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.85em;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  border-radius: 0.35rem;
+  padding: 0.1rem 0.35rem;
+}
+.case-md ul,
+.case-md ol {
+  padding-left: 1.25rem;
+}
+.case-md ul {
+  list-style: disc;
+}
+.case-md ol {
+  list-style: decimal;
+}
+.case-md li + li {
+  margin-top: 0.4rem;
+}
+.case-md li::marker {
+  color: var(--accent);
+}
+.case-md ul.contains-task-list {
+  list-style: none;
+  padding-left: 0;
+}
+.case-md .task-list-item input {
+  margin-right: 0.5rem;
+  accent-color: var(--accent);
+  vertical-align: middle;
+}
+.case-md blockquote {
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.9rem 1.1rem;
+  color: var(--foreground);
+  font-weight: 500;
+}
+.case-table {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+.case-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.case-table th,
+.case-table td {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  white-space: nowrap;
+}
+.case-table th {
+  background: var(--surface);
+  color: var(--foreground);
+  font-weight: 600;
+}
+.case-table tr + tr td {
+  border-top: 1px solid var(--border);
+}
+.case-figure {
+  margin-top: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: 1rem;
+}
+.case-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.case-figure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
 }

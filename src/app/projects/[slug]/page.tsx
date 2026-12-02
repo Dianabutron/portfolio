@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { CaseMarkdown, SubHeading } from "@/components/case-markdown";
 import { MetricCard } from "@/components/metric-card";
-import { getProject, INDEPENDENT_NOTE, projects } from "@/content/projects";
+import { getProject, INDEPENDENT_NOTE, projects, type Project, type SectionKey } from "@/content/projects";
+import { loadCaseStudyDocument } from "@/lib/case-study-markdown";
 
 export async function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -39,11 +42,57 @@ function Paragraphs({ items, draft }: { items: string[]; draft: boolean }) {
   );
 }
 
+/** Renders the Markdown documents of a case into the template sections they are mapped to. */
+async function renderDocuments(project: Project) {
+  const bySection: Partial<Record<SectionKey, ReactNode[]>> = {};
+  const appendix: ReactNode[] = [];
+  const push = (key: SectionKey, node: ReactNode) => (bySection[key] ??= []).push(node);
+
+  for (const doc of project.documents ?? []) {
+    const { intro, parts, svgs } = await loadCaseStudyDocument(project.slug, doc.file);
+    if (doc.introIn && intro) {
+      push(
+        doc.introIn,
+        <div key={`${doc.file}-intro`} className="mt-12 first:mt-0">
+          <CaseMarkdown svgs={svgs}>{intro}</CaseMarkdown>
+        </div>,
+      );
+    }
+    for (const [key, numbers] of Object.entries(doc.sections) as [SectionKey, number[]][]) {
+      for (const n of numbers) {
+        const part = parts.find((p) => p.number === n);
+        if (!part) continue;
+        push(
+          key,
+          <div key={`${doc.file}-${n}`} className="mt-12 first:mt-0">
+            <SubHeading>{part.heading}</SubHeading>
+            <CaseMarkdown svgs={svgs}>{part.body}</CaseMarkdown>
+          </div>,
+        );
+      }
+    }
+    for (const heading of doc.appendix ?? []) {
+      const part = parts.find((p) => p.heading === heading);
+      if (part) {
+        appendix.push(
+          <div key={`${doc.file}-${heading}`} className="text-sm">
+            <CaseMarkdown svgs={svgs}>{part.body}</CaseMarkdown>
+          </div>,
+        );
+      }
+    }
+  }
+  return { bySection, appendix };
+}
+
 export default async function CaseStudyPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
   const draft = project.status === "draft";
+  const { bySection, appendix } = await renderDocuments(project);
+  const body = (key: SectionKey, fallback: ReactNode) =>
+    bySection[key] ? <div className="max-w-3xl">{bySection[key]}</div> : fallback;
 
   const facts = [
     { label: "Role", value: project.role },
@@ -103,21 +152,22 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
 
       {draft && (
         <p className="mt-8 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted">
-          <span className="font-semibold text-foreground">Case study in progress.</span> The outline below shows what
-          each section will cover.
+          <span className="font-semibold text-foreground">Case study in progress.</span> Sections in dashed boxes
+          are still an outline of what they will cover.
         </p>
       )}
 
       <Section id="context" title="Context">
-        <Paragraphs items={project.context} draft={draft} />
+        {body("context", <Paragraphs items={project.context} draft={draft} />)}
       </Section>
       <Section id="problem" title="Problem">
-        <Paragraphs items={project.problem} draft={draft} />
+        {body("problem", <Paragraphs items={project.problem} draft={draft} />)}
       </Section>
       <Section id="discovery" title="Discovery">
-        <Paragraphs items={project.discovery} draft={draft} />
+        {body("discovery", <Paragraphs items={project.discovery} draft={draft} />)}
       </Section>
       <Section id="decisions" title="Decisions & trade-offs">
+        {bySection.decisions && <div className="mb-6 max-w-3xl">{bySection.decisions}</div>}
         <ul className="grid gap-4 sm:grid-cols-2">
           {project.decisions.map((d) => (
             <li
@@ -134,6 +184,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         </ul>
       </Section>
       <Section id="results" title="Results">
+        {bySection.results && <div className="mb-6 max-w-3xl">{bySection.results}</div>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {project.results.map((m) => (
             <MetricCard key={m.label} metric={m} />
@@ -152,8 +203,14 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
           ))}
       </Section>
       <Section id="learnings" title="Learnings & next steps">
-        <Paragraphs items={project.learnings} draft={draft} />
+        {body("learnings", <Paragraphs items={project.learnings} draft={draft} />)}
       </Section>
+      {appendix.length > 0 && (
+        <section id="sources" className="scroll-mt-20 border-t border-border py-10">
+          <h2 className="text-lg font-semibold">Sources</h2>
+          <div className="mt-4 max-w-3xl">{appendix}</div>
+        </section>
+      )}
     </article>
   );
 }

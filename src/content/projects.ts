@@ -22,6 +22,21 @@ export type Metric = {
 
 export type Decision = { decision: string; tradeoff: string };
 
+export type SectionKey = "context" | "problem" | "discovery" | "decisions" | "results" | "learnings";
+
+/**
+ * Markdown documents in content/case-studies/<slug>/ that fill sections of the page.
+ * Each document is split by its numbered "## " headings; `sections` says which
+ * numbers go where. The text before the first heading goes to `introIn`.
+ * Unnumbered headings listed in `appendix` (e.g. "Sources") are shown at the end.
+ */
+export type CaseDocument = {
+  file: string;
+  introIn?: SectionKey;
+  sections: Partial<Record<SectionKey, number[]>>;
+  appendix?: string[];
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -43,6 +58,7 @@ export type Project = {
   /** "pending" shows an empty slot while the case is a draft. */
   testimonial?: { quote: string; author: string } | "pending";
   learnings: string[];
+  documents?: CaseDocument[];
 };
 
 export const INDEPENDENT_NOTE =
@@ -90,6 +106,14 @@ export const projects: Project[] = [
       { label: "Prototype usability check", kind: "test", note: "Only if tested with real people." },
     ],
     learnings: ["What you would validate first with real users, and what comes after the MVP."],
+    documents: [
+      {
+        file: "01-market.md",
+        introIn: "context",
+        sections: { context: [1, 2, 3, 4], problem: [5], learnings: [6] },
+        appendix: ["Sources"],
+      },
+    ],
   },
   {
     slug: "ad-exchange-simulator",

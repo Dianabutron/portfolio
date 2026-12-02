@@ -27,29 +27,29 @@ Abre http://localhost:3000.
 ```
 src/
 ├── app/
-│   ├── favicon.ico
-│   └── [lang]/
-│       ├── layout.tsx         # Layout raíz: idioma, metadatos y script del tema
-│       ├── page.tsx           # Página principal (inicio, proyectos, sobre mí, contacto)
-│       └── globals.css        # Tailwind y paletas de modo claro y oscuro
-├── components/
-│   ├── boton-tema.tsx         # Botón para alternar modo claro/oscuro
-│   ├── script-tema.tsx        # Aplica el tema guardado antes de pintar la página
-│   └── selector-idioma.tsx    # Selector ES / EN
-├── data/
-│   └── proyectos.ts           # Proyectos (texto en español e inglés)
-├── i18n/
-│   ├── config.ts              # Idiomas disponibles e idioma por defecto
-│   └── diccionarios.ts        # Textos de la página en español e inglés
-└── proxy.ts                   # Redirige "/" a /es o /en según el navegador
+│   ├── layout.tsx                 # Layout raíz: cabecera, pie, metadatos y script del tema
+│   ├── page.tsx                   # Portada: presentación, 4 casos destacados, experiencia, contacto
+│   ├── globals.css                # Tailwind y paletas de modo claro y oscuro
+│   └── projects/
+│       ├── page.tsx               # Listado de los 7 casos
+│       └── [slug]/page.tsx        # Plantilla de cada caso de estudio
+├── components/                    # Cabecera, pie, tarjetas, botón de tema…
+└── content/
+    ├── profile.ts                 # Nombre, titular, ubicación, disponibilidad y enlaces
+    ├── experience.ts              # Experiencia (cargo, empresa, 2 líneas de impacto)
+    └── projects.ts                # Los 7 casos de estudio y el orden de la portada
+docs/
+└── case-study-repo-README-template.md   # Plantilla de README para los repos de cada caso
 ```
 
-- **Textos:** edítalos en `src/i18n/diccionarios.ts`.
-- **Proyectos:** edítalos en `src/data/proyectos.ts`.
+## Contenido
 
-## Idiomas
+El sitio está en inglés.
 
-La página está en español (`/es`) e inglés (`/en`). Al entrar en `/`, se redirige al último idioma elegido o, si no hay, al idioma del navegador (español por defecto).
+- **Casos de estudio:** en `src/content/projects.ts`. Cada caso sigue el orden Context → Problem → Discovery → Decisions & trade-offs → Results → Learnings & next steps. Mientras un caso tenga `status: "draft"`, se muestra como borrador. Al completarlo, cambia a `"published"`.
+- **Casos destacados en la portada:** se definen en `FEATURED_SLUGS`, dentro del mismo archivo.
+- **Métricas:** cada resultado lleva un tipo (`business`, `simulated`, `analysis` o `test`). Las de simuladores se etiquetan como "Simulated · not a business result".
+- **Reglas:** nunca nombres de empleadores ni de productos internos en los casos. Los casos 1 a 4 muestran la nota de ejercicio independiente.
 
 ## Tema claro y oscuro
 

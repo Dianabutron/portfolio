@@ -58,6 +58,31 @@ const CASES = {
       " at ": " con ",
     },
   },
+  "digital-banking-cx-diagnostic": {
+    files: ["01-problem-topics.svg", "02-frequency-severity.svg", "03-monthly-negative.svg"],
+    padLeft: { "01-problem-topics.svg": 48 },
+    phrases: {
+      "Share of negative reviews that name a specific problem:":
+        "Proporción de reseñas negativas que nombran un problema específico:",
+      "Average severity (0-4) against negative reviews:": "Severidad promedio (0-4) frente a reseñas negativas:",
+      "(%) by month:": "(%) por mes:",
+      "Average severity (0-4)": "Severidad promedio (0-4)",
+      "negative reviews, severity": "reseñas negativas, severidad",
+      "Negative reviews (%)": "Reseñas negativas (%)",
+      "Negative reviews": "Reseñas negativas",
+      "Stability &amp; speed": "Estabilidad y velocidad",
+      "Updates &amp; compatibility": "Actualizaciones y compatibilidad",
+      "QR payments": "Pagos QR",
+      "Login &amp; access": "Ingreso y acceso",
+      "Other services": "Otros servicios",
+      "Usability": "Usabilidad",
+      "Transfers": "Transferencias",
+      "Enrollment &amp; device": "Registro y dispositivo",
+      "Cards &amp; FX": "Tarjetas y divisas",
+      "Customer support": "Atención al cliente",
+      "Security &amp; fraud": "Seguridad y fraude",
+    },
+  },
 };
 
 function toSpanishNumbers(text) {
@@ -74,12 +99,19 @@ function translate(text, phrases) {
   return toSpanishNumbers(out);
 }
 
-for (const [slug, { files, phrases }] of Object.entries(CASES)) {
+// padLeft: extra room (px) on the left of a chart whose Spanish labels run longer.
+function widenLeft(svg, px) {
+  if (!px) return svg;
+  return svg.replace(/viewBox="(\S+) (\S+) (\S+) (\S+)"/, (_, x, y, w, h) =>
+    `viewBox="${Number(x) - px} ${y} ${Number(w) + px} ${h}"`);
+}
+
+for (const [slug, { files, phrases, padLeft = {} }] of Object.entries(CASES)) {
   const outDir = join(ROOT, slug, "charts/es");
   mkdirSync(outDir, { recursive: true });
   for (const file of files) {
     const svg = readFileSync(join(ROOT, slug, "charts", file), "utf8");
-    const es = svg
+    const es = widenLeft(svg, padLeft[file])
       .replace(/aria-label="([^"]*)"/g, (_, t) => `aria-label="${translate(t, phrases)}"`)
       .replace(/>([^<>]+)</g, (_, t) => `>${translate(t, phrases)}<`);
     writeFileSync(join(outDir, file), es);

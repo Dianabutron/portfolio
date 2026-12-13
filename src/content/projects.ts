@@ -259,34 +259,72 @@ const projects: Project[] = [
     slug: "digital-banking-cx-diagnostic",
     title: "CX diagnostic of digital banking with LLM classification",
     summary:
-      "Public app-store reviews of banking apps, classified by topic, sentiment and severity, turned into a metrics dashboard, a prioritized backlog and a measurement plan with a baseline.",
+      "2,193 public app-store reviews of five Bolivian banking apps, classified by topic, sentiment and severity with an LLM and no manual labeling, then turned into an impact-ranked backlog, five epics and a baseline.",
     role: "Product analyst (solo)",
     type: "Independent research & analytics",
-    duration: PENDING,
-    outcome: "Prioritized backlog + measurement baseline",
+    duration: "2 days",
+    outcome: "Impact-ranked backlog, 5 epics + baseline",
     independent: true,
-    status: "draft",
-    artifacts: ["Review dataset (Play Store, App Store)", "LLM classification pipeline", "Metrics dashboard", "Prioritized backlog", "Measurement plan"],
-    links: [],
-    context: [
-      "Which apps and which time window were analyzed, and why app reviews are a useful CX signal.",
+    status: "published",
+    repo: "https://github.com/Dianabutron/banking-cx-diagnostic",
+    artifacts: [
+      "Anonymous review dataset (Play Store, App Store)",
+      "13-topic taxonomy with severity",
+      "LLM classification pipeline",
+      "Cost estimate per model",
+      "Impact-ranked backlog",
+      "Baseline & measurement plan",
     ],
-    problem: [
-      "What CX question the diagnostic answers, and who would act on it.",
-    ],
-    discovery: [
-      "How reviews were collected and cleaned; the topic, sentiment and severity taxonomy; how LLM labels were checked against a manually labeled sample.",
-    ],
+    links: [{ label: "Repository", href: "https://github.com/Dianabutron/banking-cx-diagnostic" }],
+    // Context, Problem, Discovery, Results and Learnings come from the documents below.
+    context: [],
+    problem: [],
+    discovery: [],
     decisions: [
-      { decision: "Classification taxonomy.", tradeoff: "Granularity vs. labeling consistency." },
-      { decision: "Prioritization method for the backlog.", tradeoff: "Frequency vs. severity of each issue." },
+      {
+        decision: "Classify every review with an LLM, with no manual labeling.",
+        tradeoff: "A process a team can rerun every month for under $1.50, but with no measured accuracy.",
+      },
+      {
+        decision: "One topic per review: the problem that hurts the customer most.",
+        tradeoff: "Clean counts and a clear ranking; secondary problems in the same review are not counted.",
+      },
+      {
+        decision: "Rank problems by negative reviews × average severity.",
+        tradeoff: "Puts common annoyances and rare disasters on one scale, but knows nothing about the effort to fix them.",
+      },
+      {
+        decision: "Keep the five banks anonymous (A–E).",
+        tradeoff: "The case shows a method a team can run on its own app, not a ranking of brands.",
+      },
+      {
+        decision: "Use ten complete months and a three-month baseline.",
+        tradeoff: "No half-month noise and a steadier baseline, at the cost of leaving out the latest weeks.",
+      },
     ],
     results: [
-      { label: "Reviews classified", kind: "analysis" },
-      { label: "Agreement with manual labels", kind: "analysis" },
-      { label: "Share of reviews in the top 3 issues", kind: "analysis" },
+      { label: "Reviews classified, five banks, Dec 2025 to Sep 2026", value: "2,193", kind: "analysis" },
+      {
+        label: "Problem reviews about stability & speed or updates & compatibility",
+        value: "57.7%",
+        kind: "analysis",
+        note: "35.3% + 22.4%. Customers ask for the app to open and survive updates, rarely for new features (2.7%).",
+      },
+      { label: "Negative reviews that name a specific problem", value: "93%", kind: "analysis" },
+      {
+        label: "Estimated cost to reclassify every review with the Batches API, Haiku to Opus",
+        value: "$0.04–$1.40",
+        kind: "analysis",
+        note: "An estimate from request sizes and list prices, not a measured bill.",
+      },
     ],
-    learnings: ["Limits of public reviews as a sample, and how the baseline would be tracked over time."],
+    learnings: [],
+    documents: [
+      { file: "docs/01-problem.md", introIn: "context", sections: { context: [1], problem: [2, 3] } },
+      { file: "docs/02-method.md", introIn: "discovery", sections: { discovery: [1, 2, 3, 4, 5], learnings: [6] } },
+      { file: "docs/03-results.md", introIn: "results", sections: { results: [1, 2, 3, 4, 5] } },
+      { file: "docs/04-backlog-and-measurement.md", sections: { results: [1, 2, 3], learnings: [4] } },
+    ],
   },
   {
     slug: "ai-requirements-tool",

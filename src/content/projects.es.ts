@@ -113,27 +113,58 @@ export const projectsEs: Record<string, Override> = {
   "digital-banking-cx-diagnostic": {
     title: "Diagnóstico de CX de banca digital con clasificación por LLM",
     summary:
-      "Reseñas públicas de apps bancarias, clasificadas por tema, sentimiento y severidad, convertidas en un tablero de métricas, un backlog priorizado y un plan de medición con línea base.",
+      "2.193 reseñas públicas de las apps de cinco bancos bolivianos, clasificadas por tema, sentimiento y severidad con un LLM y sin etiquetado manual, convertidas en un backlog ordenado por impacto, cinco épicas y una línea base.",
     role: "Analista de producto (individual)",
     type: "Investigación y analítica independiente",
-    duration: PENDIENTE,
-    outcome: "Backlog priorizado + línea base de medición",
-    artifacts: ["Dataset de reseñas (Play Store, App Store)", "Pipeline de clasificación con LLM", "Tablero de métricas", "Backlog priorizado", "Plan de medición"],
-    context: ["Qué apps y qué periodo se analizaron, y por qué las reseñas son una señal útil de CX."],
-    problem: ["Qué pregunta de CX responde el diagnóstico y quién actuaría sobre ella."],
-    discovery: [
-      "Cómo se recolectaron y limpiaron las reseñas; la taxonomía de tema, sentimiento y severidad; cómo se contrastaron las etiquetas del LLM con una muestra etiquetada a mano.",
+    duration: "2 días",
+    outcome: "Backlog ordenado por impacto, 5 épicas + línea base",
+    artifacts: [
+      "Dataset anónimo de reseñas (Play Store, App Store)",
+      "Taxonomía de 13 temas con severidad",
+      "Pipeline de clasificación con LLM",
+      "Estimación de costo por modelo",
+      "Backlog ordenado por impacto",
+      "Línea base y plan de medición",
     ],
+    links: [{ label: "Repositorio", href: "https://github.com/Dianabutron/banking-cx-diagnostic" }],
     decisions: [
-      { decision: "Taxonomía de clasificación.", tradeoff: "Granularidad vs. consistencia del etiquetado." },
-      { decision: "Método de priorización del backlog.", tradeoff: "Frecuencia vs. severidad de cada problema." },
+      {
+        decision: "Clasificar todas las reseñas con un LLM, sin etiquetado manual.",
+        tradeoff: "Un proceso que un equipo puede repetir cada mes por menos de $1,50, pero sin una precisión medida.",
+      },
+      {
+        decision: "Un tema por reseña: el problema que más daño le hace al cliente.",
+        tradeoff: "Conteos limpios y un ranking claro; no se cuentan los problemas secundarios de la misma reseña.",
+      },
+      {
+        decision: "Ordenar los problemas por reseñas negativas × severidad promedio.",
+        tradeoff: "Pone en una misma escala las molestias comunes y los desastres raros, pero no sabe cuánto cuesta arreglarlos.",
+      },
+      {
+        decision: "Mantener anónimos a los cinco bancos (A–E).",
+        tradeoff: "El caso muestra un método que un equipo puede aplicar a su propia app, no un ranking de marcas.",
+      },
+      {
+        decision: "Usar diez meses completos y una línea base de tres meses.",
+        tradeoff: "Sin el ruido de medio mes y con una línea base más estable, a costa de dejar fuera las últimas semanas.",
+      },
     ],
     results: [
-      { label: "Reseñas clasificadas", kind: "analysis" },
-      { label: "Coincidencia con etiquetas manuales", kind: "analysis" },
-      { label: "Proporción de reseñas en los 3 problemas principales", kind: "analysis" },
+      { label: "Reseñas clasificadas, cinco bancos, dic 2025 a sep 2026", value: "2.193", kind: "analysis" },
+      {
+        label: "Reseñas con problema sobre estabilidad y velocidad o actualizaciones y compatibilidad",
+        value: "57,7%",
+        kind: "analysis",
+        note: "35,3% + 22,4%. Los clientes piden que la app abra y sobreviva a las actualizaciones; casi nunca piden funciones nuevas (2,7%).",
+      },
+      { label: "Reseñas negativas que nombran un problema específico", value: "93%", kind: "analysis" },
+      {
+        label: "Costo estimado de reclasificar todas las reseñas con la Batches API, de Haiku a Opus",
+        value: "$0,04–$1,40",
+        kind: "analysis",
+        note: "Una estimación a partir del tamaño de las solicitudes y los precios de lista, no un costo medido.",
+      },
     ],
-    learnings: ["Límites de las reseñas públicas como muestra, y cómo se seguiría la línea base en el tiempo."],
   },
   "ai-requirements-tool": {
     title: "Documentación de requerimientos asistida por IA",

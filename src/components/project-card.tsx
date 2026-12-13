@@ -10,7 +10,7 @@ export function ProjectCard({ project, locale, highlight = false }: Props) {
   return (
     <Link
       href={localePath(locale, `/projects/${project.slug}`)}
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-sm transition hover:border-accent/60 dark:shadow-none ${
+      className={`tarjeta group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border p-6 shadow-sm hover:border-accent/60 dark:shadow-none ${
         highlight ? "sm:p-8" : ""
       }`}
     >
@@ -38,7 +38,7 @@ export function ProjectCard({ project, locale, highlight = false }: Props) {
           <p className="text-[11px] tracking-wide text-muted uppercase">{t.outcome}</p>
           <p className="text-sm font-medium">{project.outcome}</p>
         </div>
-        <span className="shrink-0 text-sm font-medium text-accent-strong transition group-hover:translate-x-0.5">
+        <span className="shrink-0 text-sm font-medium text-accent-strong transition group-hover:translate-x-1">
           {t.readCase}
         </span>
       </div>

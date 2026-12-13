@@ -9,8 +9,8 @@ export function MetricCard({ metric, locale }: { metric: Metric; locale: Locale 
 
   return (
     <div
-      className={`flex flex-col rounded-2xl border p-5 ${
-        simulated ? "border-dashed border-accent/50 bg-surface" : "border-border bg-surface"
+      className={`tarjeta revelar relative flex flex-col rounded-2xl border p-5 ${
+        simulated ? "border-dashed border-accent/50" : "border-border"
       }`}
     >
       {kindLabel && (

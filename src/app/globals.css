@@ -210,3 +210,91 @@ body {
   font-size: 0.8rem;
   color: var(--muted);
 }
+
+/* ---------- Motion (subtle; turned off for prefers-reduced-motion) ---------- */
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes flotar {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(3%, 4%) scale(1.06); }
+}
+@keyframes brillo-pasa {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Hero: elements arrive one after another (--i sets the order) */
+.entrada {
+  animation: entrar 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+/* Background glows drift slowly */
+.flotar {
+  animation: flotar 18s ease-in-out infinite;
+}
+.flotar-lento {
+  animation: flotar 26s ease-in-out infinite reverse;
+}
+
+/* Gradient name: a soft light passes across it */
+.texto-degradado.brillo {
+  background-image: linear-gradient(
+    100deg, var(--accent-light), var(--accent) 40%, #fff3 50%, var(--accent) 60%, var(--accent-deep)
+  );
+  background-size: 200% 100%;
+  animation: brillo-pasa 9s linear infinite;
+}
+
+/* Glass cards that lift toward the viewer on hover */
+.tarjeta {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s ease, border-color 0.3s ease;
+  will-change: transform;
+}
+.tarjeta:hover,
+.tarjeta:focus-visible {
+  transform: perspective(900px) translateY(-6px) rotateX(2deg) scale(1.012);
+  box-shadow: 0 24px 50px -24px var(--glow), 0 2px 0 0 color-mix(in srgb, var(--accent) 35%, transparent) inset;
+}
+/* Thin light line along the top edge */
+.tarjeta::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-light) 70%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.tarjeta:hover::before {
+  opacity: 1;
+}
+
+/* Sections and cards fade in as they scroll into view (browsers that support it) */
+@supports (animation-timeline: view()) {
+  .revelar {
+    animation: entrar linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrada,
+  .flotar,
+  .flotar-lento,
+  .texto-degradado.brillo,
+  .revelar {
+    animation: none !important;
+  }
+  .tarjeta,
+  .tarjeta:hover {
+    transition: none;
+    transform: none;
+  }
+}

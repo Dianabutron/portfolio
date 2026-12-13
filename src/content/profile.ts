@@ -3,7 +3,7 @@ export const profile = {
   headline: "Product Owner · Fintech & Payments",
   tagline:
     "I turn business problems into clear specs, prioritized backlogs and measurable outcomes, with a focus on payments and digital banking.",
-  current: "Product Owner, Mobile Wallet at Trilogy Software Bolivia",
+  current: "Customer Experience Developer, acting as Product Owner for a mobile wallet, at Trilogy Software Bolivia",
   education: "Postgraduate diploma in Big Data & Advanced Analytics (Summa Cum Laude)",
   location: "Cochabamba, Bolivia",
   availability: "Available for remote work (GMT-4)",

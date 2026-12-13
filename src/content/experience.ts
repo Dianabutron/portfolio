@@ -1,5 +1,8 @@
 export type Experience = {
+  /** Official job title. */
   role: string;
+  /** What the job actually covers, when the title does not say it (e.g. "Acting Product Owner"). */
+  scope?: string;
   company: string;
   period: string;
   /** Exactly two lines of impact, with relative metrics. */
@@ -8,7 +11,8 @@ export type Experience = {
 
 export const experience: Experience[] = [
   {
-    role: "Product Owner, Mobile Wallet",
+    role: "Customer Experience Developer",
+    scope: "Acting Product Owner · Mobile Wallet",
     company: "Trilogy Software Bolivia (Nuevatel · VIVA)",
     period: "Jun 2025 – Present",
     impact: [

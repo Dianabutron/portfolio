@@ -77,6 +77,7 @@ export default function Home() {
               <li key={job.company} className="grid gap-2 py-5 sm:grid-cols-[14rem_1fr] sm:gap-6">
                 <div>
                   <p className="font-medium">{job.role}</p>
+                  {job.scope && <p className="text-sm font-medium text-accent-strong">{job.scope}</p>}
                   <p className="text-sm text-muted">{job.company}</p>
                   <p className="mt-1 font-mono text-xs text-muted">{job.period}</p>
                 </div>

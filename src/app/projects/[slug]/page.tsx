@@ -42,6 +42,15 @@ function Paragraphs({ items, draft }: { items: string[]; draft: boolean }) {
   );
 }
 
+const SECTION_TITLES: Record<SectionKey, string> = {
+  context: "Context",
+  problem: "Problem",
+  discovery: "Discovery",
+  decisions: "Decisions & trade-offs",
+  results: "Results",
+  learnings: "Learnings & next steps",
+};
+
 /** Renders the Markdown documents of a case into the template sections they are mapped to. */
 async function renderDocuments(project: Project) {
   const bySection: Partial<Record<SectionKey, ReactNode[]>> = {};
@@ -49,7 +58,7 @@ async function renderDocuments(project: Project) {
   const push = (key: SectionKey, node: ReactNode) => (bySection[key] ??= []).push(node);
 
   for (const doc of project.documents ?? []) {
-    const { intro, parts, svgs } = await loadCaseStudyDocument(project.slug, doc.file);
+    const { intro, parts, svgs } = await loadCaseStudyDocument(project.slug, doc.file, project.repo);
     if (doc.introIn && intro) {
       push(
         doc.introIn,
@@ -58,14 +67,14 @@ async function renderDocuments(project: Project) {
         </div>,
       );
     }
-    for (const [key, numbers] of Object.entries(doc.sections) as [SectionKey, number[]][]) {
-      for (const n of numbers) {
-        const part = parts.find((p) => p.number === n);
+    for (const [key, refs] of Object.entries(doc.sections) as [SectionKey, (number | string)[]][]) {
+      for (const n of refs) {
+        const part = parts.find((p) => (typeof n === "number" ? p.number === n : p.heading === n));
         if (!part) continue;
         push(
           key,
           <div key={`${doc.file}-${n}`} className="mt-12 first:mt-0">
-            <SubHeading>{part.heading}</SubHeading>
+            {part.heading !== SECTION_TITLES[key] && <SubHeading>{part.heading}</SubHeading>}
             <CaseMarkdown svgs={svgs}>{part.body}</CaseMarkdown>
           </div>,
         );
@@ -157,16 +166,16 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         </p>
       )}
 
-      <Section id="context" title="Context">
+      <Section id="context" title={SECTION_TITLES.context}>
         {body("context", <Paragraphs items={project.context} draft={draft} />)}
       </Section>
-      <Section id="problem" title="Problem">
+      <Section id="problem" title={SECTION_TITLES.problem}>
         {body("problem", <Paragraphs items={project.problem} draft={draft} />)}
       </Section>
-      <Section id="discovery" title="Discovery">
+      <Section id="discovery" title={SECTION_TITLES.discovery}>
         {body("discovery", <Paragraphs items={project.discovery} draft={draft} />)}
       </Section>
-      <Section id="decisions" title="Decisions & trade-offs">
+      <Section id="decisions" title={SECTION_TITLES.decisions}>
         {bySection.decisions && <div className="mb-6 max-w-3xl">{bySection.decisions}</div>}
         <ul className="grid gap-4 sm:grid-cols-2">
           {project.decisions.map((d) => (
@@ -183,13 +192,13 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
           ))}
         </ul>
       </Section>
-      <Section id="results" title="Results">
-        {bySection.results && <div className="mb-6 max-w-3xl">{bySection.results}</div>}
+      <Section id="results" title={SECTION_TITLES.results}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {project.results.map((m) => (
             <MetricCard key={m.label} metric={m} />
           ))}
         </div>
+        {bySection.results && <div className="mt-12 max-w-3xl">{bySection.results}</div>}
         {project.testimonial &&
           (project.testimonial === "pending" ? (
             <p className="mt-6 rounded-2xl border border-dashed border-border p-5 text-sm text-muted italic">
@@ -202,7 +211,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
             </figure>
           ))}
       </Section>
-      <Section id="learnings" title="Learnings & next steps">
+      <Section id="learnings" title={SECTION_TITLES.learnings}>
         {body("learnings", <Paragraphs items={project.learnings} draft={draft} />)}
       </Section>
       {appendix.length > 0 && (

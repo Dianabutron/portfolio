@@ -48,7 +48,7 @@ El sitio está en inglés.
 
 - **Casos de estudio:** en `src/content/projects.ts`. Cada caso sigue el orden Context → Problem → Discovery → Decisions & trade-offs → Results → Learnings & next steps. Mientras un caso tenga `status: "draft"`, se muestra como borrador. Al completarlo, cambia a `"published"`.
 - **Documentos de un caso:** los análisis en Markdown van en `content/case-studies/<slug>/`, con sus gráficos en `charts/`. En `projects.ts`, el campo `documents` indica qué secciones numeradas (`## 1. …`) van a cada parte de la plantilla. Los SVG locales se insertan en la página y siguen el tema claro/oscuro si usan las variables `--chart-*`.
-- **Gráficos del caso 1:** se generan con `node scripts/charts/wallet-module-concept.mjs` a partir de las tablas de `01-market.md`.
+- **Gráficos del caso 1:** se generan con `node scripts/charts/challenger-wallet.mjs` a partir de las tablas de `docs/01-market.md` (mismos datos del BCB que el repo del caso). Los documentos de `content/case-studies/challenger-wallet/docs/` son copia de https://github.com/Dianabutron/challenger-wallet: si cambian allá, se vuelven a copiar aquí.
 - **Casos destacados en la portada:** se definen en `FEATURED_SLUGS`, dentro del mismo archivo.
 - **Métricas:** cada resultado lleva un tipo (`business`, `simulated`, `analysis` o `test`). Las de simuladores se etiquetan como "Simulated · not a business result".
 - **Reglas:** nunca nombres de empleadores ni de productos internos en los casos. Los casos 1 a 4 muestran la nota de ejercicio independiente.

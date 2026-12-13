@@ -26,14 +26,15 @@ export type SectionKey = "context" | "problem" | "discovery" | "decisions" | "re
 
 /**
  * Markdown documents in content/case-studies/<slug>/ that fill sections of the page.
- * Each document is split by its numbered "## " headings; `sections` says which
- * numbers go where. The text before the first heading goes to `introIn`.
- * Unnumbered headings listed in `appendix` (e.g. "Sources") are shown at the end.
+ * Each document is split by its "## " headings; `sections` says which parts go where,
+ * by heading number ("## 3. …" → 3) or by exact heading text. The text before the
+ * first heading goes to `introIn`. Headings listed in `appendix` (e.g. "Sources") are
+ * shown at the end.
  */
 export type CaseDocument = {
   file: string;
   introIn?: SectionKey;
-  sections: Partial<Record<SectionKey, number[]>>;
+  sections: Partial<Record<SectionKey, (number | string)[]>>;
   appendix?: string[];
 };
 
@@ -50,6 +51,8 @@ export type Project = {
   status: "draft" | "published";
   artifacts: string[];
   links: { label: string; href: string }[];
+  /** The case's own GitHub repository; relative links in its documents point there. */
+  repo?: string;
   context: string[];
   problem: string[];
   discovery: string[];
@@ -75,44 +78,101 @@ const PENDING = "To be defined";
 
 export const projects: Project[] = [
   {
-    slug: "wallet-module-concept",
-    title: "Wallet module for a convergent super app",
+    slug: "challenger-wallet",
+    title: "A challenger mobile wallet for Bolivia",
     summary:
-      "A product exercise that sizes the digital-payments market with public data and turns it into an MVP, a prioritized catalog of 30+ operations and a clickable prototype.",
+      "From central-bank data to a testable MVP: market sizing, two target segments, 34 operations ranked with RICE, a PRD and a backlog of 13 user stories.",
     role: "Product Owner (solo)",
     type: "Independent product exercise",
     duration: PENDING,
-    outcome: "MVP scope + 30+ prioritized operations",
+    outcome: "MVP of 19 operations, PRD and 13-story backlog",
     independent: true,
-    status: "draft",
-    artifacts: ["Market sizing (ASFI, INE)", "MVP definition", "Operation catalog", "User flows", "PRD", "Acceptance criteria", "Backlog", "Figma prototype"],
-    links: [],
-    context: [
-      "Summarize the digital-payments landscape using public data only (ASFI, INE): adoption of QR payments, wallets and bank-account penetration.",
+    status: "published",
+    repo: "https://github.com/Dianabutron/challenger-wallet",
+    artifacts: [
+      "Market sizing (BCB data)",
+      "User segments",
+      "RICE scoring · 34 operations",
+      "MVP scope",
+      "PRD",
+      "Gherkin acceptance criteria",
+      "GitHub backlog",
     ],
-    problem: [
-      "State the user and business problem the wallet module solves, and for whom.",
+    links: [
+      { label: "Repository", href: "https://github.com/Dianabutron/challenger-wallet" },
+      { label: "Backlog (Issues)", href: "https://github.com/Dianabutron/challenger-wallet/issues" },
     ],
-    discovery: [
-      "Explain how the market data shaped the MVP, and how the 30+ operations were scored and prioritized (criteria and weights).",
-    ],
+    // Context, Problem, Discovery and Learnings come from the documents below.
+    context: [],
+    problem: [],
+    discovery: [],
     decisions: [
-      { decision: "What made it into the MVP.", tradeoff: "What was left out and why." },
-      { decision: "How payment methods are modeled across operations.", tradeoff: "Simplicity now vs. flexibility later." },
+      {
+        decision: "Serve two segments: the everyday QR user and the household bill manager.",
+        tradeoff: "More operations compete for the MVP; micro-merchants wait for a later release.",
+      },
+      {
+        decision: "Rank all 34 operations with RICE, and treat regulatory must-haves as fixed scope.",
+        tradeoff: "One shared scale anyone can challenge, at the cost of scores that rest on judgment.",
+      },
+      {
+        decision: "The MVP is the top 19 operations: every trust feature in, salary deposit out.",
+        tradeoff: "It tests whether trust moves money, not the core bets, which go to discovery first.",
+      },
+      {
+        decision: "North Star: value moved per active user per month, not number of transfers.",
+        tradeoff: "Rewards larger amounts, the thesis, but grows slower than a transaction count.",
+      },
+      {
+        decision: "Meet the two-factor rule with a device-bound key unlocked by biometrics.",
+        tradeoff: "Keeps paying fast, but depends on the regulator accepting it; the fallback is a typed code.",
+      },
     ],
     results: [
-      { label: "Operations prioritized with written rationale", kind: "analysis" },
-      { label: "User stories with acceptance criteria", kind: "analysis" },
-      { label: "Prototype usability check", kind: "test", note: "Only if tested with real people." },
-    ],
-    learnings: ["What you would validate first with real users, and what comes after the MVP."],
-    documents: [
+      { label: "Operations scored with RICE", value: "34", kind: "analysis" },
+      { label: "Operations in the MVP, 13 of them with effort 1–2 of 5", value: "19", kind: "analysis" },
+      { label: "Functional and non-functional requirements in the PRD", value: "20 + 15", kind: "analysis" },
       {
-        file: "01-market.md",
+        label: "User stories with acceptance criteria, as Gherkin scenarios",
+        value: "13 · 16",
+        kind: "analysis",
+        note: "Each story is a GitHub Issue traced to its requirement and RICE rank.",
+      },
+      {
+        label: "Average value per wallet transaction, the market baseline the MVP has to beat",
+        value: "BOB 104",
+        kind: "analysis",
+        note: "Derived from BCB 2025 figures. Proposed MVP target: above BOB 150.",
+      },
+    ],
+    learnings: [],
+    documents: [
+      // The PRD's problem statement opens the Problem section, before the market reading.
+      { file: "docs/06-prd.md", sections: { problem: [1] } },
+      {
+        file: "docs/01-market.md",
         introIn: "context",
-        sections: { context: [1, 2, 3, 4], problem: [5], learnings: [6] },
+        sections: { context: [1, 2, 3], problem: [5] },
         appendix: ["Sources"],
       },
+      { file: "docs/02-users.md", introIn: "discovery", sections: { discovery: ["Why A and B, and not C"] } },
+      {
+        file: "docs/04-prioritization.md",
+        introIn: "discovery",
+        sections: {
+          discovery: ["Method", "Top 10", "What the ranking says"],
+          learnings: ["What would change the ranking"],
+        },
+      },
+      {
+        file: "docs/03-vision.md",
+        sections: { decisions: ["Vision", "North Star"], results: ["Objectives for the MVP"] },
+      },
+      {
+        file: "docs/05-mvp-scope.md",
+        sections: { decisions: ["How the cut was made"], results: ["What this MVP does and does not prove"], learnings: ["Later"] },
+      },
+      { file: "docs/06-prd.md", sections: { decisions: [7], learnings: [10] }, appendix: ["Sources"] },
     ],
   },
   {

@@ -1,8 +1,10 @@
 # 01 — Market: mobile wallets in Bolivia
 
+*Case: A challenger mobile wallet for Bolivia*
+
 > Independent product exercise. Built with public and synthetic data; not affiliated with any employer.
 
-**The opportunity in one line:** mobile wallets already carry about 4 in 10 retail payments in Bolivia, but under 8% of the money — they won the everyday small payment, not the wallet of record. That gap is what this module is designed for.
+**The opportunity in one line:** mobile wallets already carry about 4 in 10 retail payments in Bolivia, but under 8% of the money — they won the everyday small payment, not the wallet of record. That gap is what this wallet is designed for.
 
 All figures below come from the Banco Central de Bolivia (BCB). Figures marked *derived* are my own arithmetic on BCB numbers. Sources are listed at the end.
 
@@ -20,7 +22,7 @@ All figures below come from the Banco Central de Bolivia (BCB). Figures marked *
 - Wallets issued reached **6.7 million in 2025**, up from 4.4 million in 2024 and **+319% over five years**.
 - The trend held into 2026: transaction value reached **BOB 58,181 million by June 2026, +110%** year on year.
 
-![Mobile wallet transaction value, 2022–2025](./charts/01-valor-billetera-movil.svg)
+![Mobile wallet transaction value, 2022–2025](../charts/01-valor-billetera-movil.svg)
 
 ## 2. Cards are losing ground while digital transfers accelerate
 
@@ -34,7 +36,7 @@ All figures below come from the Banco Central de Bolivia (BCB). Figures marked *
 - QR instant payments processed **892 million transactions in 2025 (+131%)** — about 28 per second — and now make up **86% of all electronic transfers**.
 - QR is interoperable by regulation, so a new wallet does not need to build its own merchant acceptance network to be useful on day one.
 
-![Transactions by instrument, 2022–2025](./charts/02-operaciones-por-instrumento.svg)
+![Transactions by instrument, 2022–2025](../charts/02-operaciones-por-instrumento.svg)
 
 ## 3. The gap: wallets won the count, not the value
 
@@ -47,7 +49,7 @@ Wallets handle **42% of retail transactions but under 8% of their value**. The a
 
 My reading: people use wallets for small, frequent payments — the QR at the corner store, splitting a bill — and keep larger, less frequent money movements on bank channels. That is a hypothesis, not a finding: the BCB data shows the gap, not its cause. Discovery (see `02-users.md`) is where it gets tested.
 
-![Mobile wallet share of retail payments](./charts/04-participacion-pagos-minoristas.svg)
+![Mobile wallet share of retail payments](../charts/04-participacion-pagos-minoristas.svg)
 
 ## 4. A concentrated field of issuers
 
@@ -63,22 +65,25 @@ Only **five entities** are authorized to issue mobile wallets:
 
 Four of five are banks. Their wallets extend an existing bank account; the product is built around the account, not around the user's daily life outside banking.
 
-## 5. Why this matters for a wallet inside a convergent super app
+## 5. Where a new wallet can compete
 
-A super app that already sits on a user's phone for other daily needs — connectivity, top-ups, entertainment, bill payment — starts with three things a bank wallet has to buy:
+The four bank wallets were built as an extension of a bank account: their home screen is a balance and a list of movements. They won small QR payments because QR was fast, not because the wallet was designed around how people manage money.
 
-1. **Daily engagement** that does not depend on the user needing to move money
-2. **A user base and identity data** that can shorten onboarding, subject to KYC rules
-3. **Recurring payment moments of its own** (top-ups, bills) that seed the habit
+A new, non-bank wallet starts without a user base or the trust of a bank. What it can do differently is design around the user's money jobs instead of the account:
 
-What it lacks is the trust and the balance that make people keep larger amounts in a bank wallet. That is exactly the gap in section 3, and it frames the design question for this case:
+1. **Where the salary lands** — and what happens to it in the first 48 hours
+2. **What the household pays every month** — bills, school fees, transfers to family
+3. **What the user is saving for** — kept apart from spending money
 
-> **How might a wallet inside a convergent super app move from small, frequent payments to becoming a place users keep and move larger amounts — without losing the speed that won the small payments?**
+That frames the design question for this case:
+
+> **How might a new mobile wallet become the place people keep and move larger amounts — salary and household bills — without losing the speed that won the small payments?**
 
 ## 6. Open questions before the PRD
 
 - [ ] **Regulation.** Supreme Decree 5384 (May 7, 2025) and ASFI Resolution 540/2025 (July 3, 2025) changed rules for payment-system participants. Their text needs to be read before writing non-functional requirements.
 - [ ] **2024 data.** The BCB notes that 2024 mobile wallet figures vary because issuers reclassified operations. Year-over-year comparisons that use 2024 should carry that caveat.
+- [ ] **Licensing path.** The only non-bank issuer today is a mobile payment service company (ESPM). What a new entrant needs to be licensed as an issuer has to be confirmed before scoping.
 - [ ] **The value gap.** Is it about trust, limits, use cases, or habit? To be tested in discovery.
 
 ---

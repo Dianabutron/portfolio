@@ -1,6 +1,6 @@
-// Builds the SVG charts for the wallet-module-concept case study.
-// Data: the tables in content/case-studies/wallet-module-concept/01-market.md (source: BCB).
-// Run: node scripts/charts/wallet-module-concept.mjs
+// Builds the SVG charts for the challenger-wallet case study.
+// Data: the tables in content/case-studies/challenger-wallet/docs/01-market.md (source: BCB).
+// Run: node scripts/charts/challenger-wallet.mjs
 //
 // Colors use the site's CSS variables (the SVGs are inlined in the page, so they follow
 // light/dark mode) with hex fallbacks for viewing the files on their own.
@@ -10,7 +10,7 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), "../../content/case-studies/wallet-module-concept/charts");
+const OUT = join(dirname(fileURLToPath(import.meta.url)), "../../content/case-studies/challenger-wallet/charts");
 
 const C = {
   latest: "var(--chart-1, #e8590c)",

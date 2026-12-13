@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { join, normalize, sep } from "node:path";
+import { dirname, join, normalize, relative, sep } from "node:path";
 
 /**
  * Case-study source files live in content/case-studies/<slug>/.
@@ -27,20 +27,37 @@ export type CaseStudyDocument = {
 
 const FRAMING_NOTE = /^>\s*Independent product exercise\..*$/m;
 
-function resolveInside(dir: string, relative: string) {
-  const full = normalize(join(dir, relative));
-  if (!full.startsWith(dir + sep)) throw new Error(`Path escapes case-study folder: ${relative}`);
+function resolveInside(dir: string, path: string) {
+  const full = normalize(join(dir, path));
+  if (!full.startsWith(dir + sep)) throw new Error(`Path escapes case-study folder: ${path}`);
   return full;
 }
 
-export async function loadCaseStudyDocument(slug: string, file: string): Promise<CaseStudyDocument> {
+/**
+ * @param repoUrl GitHub URL of the case's own repository. Relative links in the Markdown
+ * (e.g. "../data/scores.csv") point to files there, so they are rewritten to that repo.
+ */
+export async function loadCaseStudyDocument(slug: string, file: string, repoUrl?: string): Promise<CaseStudyDocument> {
   "use cache";
 
   const dir = resolveInside(ROOT, slug);
-  let source = await readFile(resolveInside(dir, file), "utf8");
+  const filePath = resolveInside(dir, file);
+  const fileDir = dirname(filePath);
+  let source = await readFile(filePath, "utf8");
 
   // The page already shows the title and the framing note.
-  source = source.replace(/^# .*\n/, "").replace(FRAMING_NOTE, "").trim();
+  source = source
+    .replace(/^# .*\n/, "")
+    .replace(FRAMING_NOTE, "")
+    .replace(/^\*Case: .*\*$/m, "")
+    .trim();
+
+  // Relative links (not images) → the file in the case repository, or plain text without one.
+  source = source.replace(/(?<!!)\[([^\]]+)\]\((?!https?:|#|mailto:)([^)\s]+)\)/g, (_, text: string, href: string) => {
+    if (!repoUrl) return text;
+    const target = relative(dir, resolveInside(dir, relative(dir, join(fileDir, href)))).split(sep).join("/");
+    return `[${text}](${repoUrl}/blob/main/${target})`;
+  });
 
   const [intro, ...chunks] = source.split(/^## /m);
   const parts = chunks.map((chunk) => {
@@ -56,7 +73,7 @@ export async function loadCaseStudyDocument(slug: string, file: string): Promise
   const svgs: Record<string, string> = {};
   for (const [, src] of source.matchAll(/!\[[^\]]*\]\(([^)\s]+\.svg)\)/g)) {
     if (src.includes("://")) continue;
-    svgs[src] = await readFile(resolveInside(dir, src), "utf8");
+    svgs[src] = await readFile(resolveInside(dir, relative(dir, join(fileDir, src))), "utf8");
   }
 
   return { intro: intro.replace(/^\s*---\s*$/gm, "").trim(), parts, svgs };

@@ -176,37 +176,71 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "ad-exchange-simulator",
-    title: "Ad exchange: audience segmentation and auction-based ranking",
+    slug: "auction-ranking-lab",
+    title: "Auction ranking lab: bid vs. relevance for sponsored placements",
     summary:
-      "A working Ad Rank engine with synthetic inventory and audiences, a real auction implementation and a dashboard to tune its parameters.",
-    role: "Product & data (solo build)",
+      "A simulator that runs a real second-price auction on synthetic traffic to answer a product question: what does ranking ads by relevance, not just by bid, cost and buy?",
+    role: "Product Owner · simulation (solo)",
     type: "Independent build · simulator",
     duration: PENDING,
-    outcome: "Open-source simulator + live demo",
+    outcome: "Open-source simulator + launch recommendation",
     independent: true,
-    status: "draft",
-    artifacts: ["Public repo", "Live demo", "Synthetic data generator", "Auction engine", "Parameter dashboard"],
-    links: [],
-    context: [
-      "Explain how ad exchanges match advertisers and audiences, and why ranking only by bid is not enough.",
-    ],
-    problem: [
-      "Define what the ranking must balance (bid, relevance, quality) and what the simulator should let you test.",
-    ],
-    discovery: [
-      "Describe the synthetic inventory and audiences: how they are generated and which assumptions they encode.",
-    ],
+    status: "published",
+    repo: "https://github.com/Dianabutron/auction-ranking-lab",
+    artifacts: ["Public repo", "Synthetic data generator", "GSP auction engine", "3 experiments", "Unit tests", "Recommendation"],
+    links: [{ label: "Repository", href: "https://github.com/Dianabutron/auction-ranking-lab" }],
+    // Context, Problem, Discovery, Results and Learnings come from the documents below.
+    context: [],
+    problem: [],
+    discovery: [],
     decisions: [
-      { decision: "Auction type and Ad Rank formula.", tradeoff: "Advertiser revenue vs. relevance for users." },
-      { decision: "Segmentation approach.", tradeoff: "Precision vs. reach of each segment." },
+      {
+        decision: "Launch with a moderate relevance weight (alpha 0.5), not full Ad Rank.",
+        tradeoff: "+22% clicks at −0.4% revenue, but less relevance than full Ad Rank (simulated).",
+      },
+      {
+        decision: "Do not launch the relevance floor yet.",
+        tradeoff: "It costs 19% of revenue for a benefit the simulation cannot value: users coming back.",
+      },
+      {
+        decision: "Raise alpha only when relevance prediction measurably improves.",
+        tradeoff: "A slower path to the most relevant screen, because revenue only holds with good prediction.",
+      },
+      {
+        decision: "Use second-price (GSP) pricing in every experiment, so only the ranking changes.",
+        tradeoff: "A cleaner comparison, but it leaves out first-price auctions.",
+      },
     ],
     results: [
-      { label: "Segment match rate on synthetic audiences", kind: "simulated" },
-      { label: "Revenue vs. relevance trade-off across parameter sets", kind: "simulated" },
-      { label: "Auction runtime per 10k impressions", kind: "simulated" },
+      {
+        label: "Clicks vs. bid only at relevance weight 0.5, for −0.4% revenue",
+        value: "+22%",
+        kind: "simulated",
+      },
+      {
+        label: "Full Ad Rank vs. bid only: clicks and revenue",
+        value: "+24% / −11%",
+        kind: "simulated",
+      },
+      {
+        label: "Small advertisers' share of clicks, bid only → Ad Rank",
+        before: "0%",
+        after: "12%",
+        kind: "simulated",
+      },
+      {
+        label: "Ad Rank with perfect relevance prediction: clicks and revenue",
+        value: "+39% / +5%",
+        kind: "simulated",
+        note: "With realistic prediction error, revenue is what falls first.",
+      },
     ],
-    learnings: ["What the simulator cannot tell you, and what real data would be needed next."],
+    learnings: [],
+    documents: [
+      { file: "docs/01-problem.md", introIn: "context", sections: { context: [1], problem: [2, 3] } },
+      { file: "docs/02-model.md", introIn: "discovery", sections: { discovery: [1, 2, 3, 4] } },
+      { file: "docs/03-results.md", introIn: "results", sections: { results: [1, 2, 3], learnings: [5] } },
+    ],
   },
   {
     slug: "digital-banking-cx-diagnostic",
@@ -366,7 +400,7 @@ export const projects: Project[] = [
 export const FEATURED_SLUGS = [
   "whatsapp-booking-assistant",
   "digital-banking-cx-diagnostic",
-  "ad-exchange-simulator",
+  "auction-ranking-lab",
   "ai-requirements-tool",
 ] as const;
 

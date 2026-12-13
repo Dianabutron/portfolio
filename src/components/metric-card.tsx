@@ -1,7 +1,9 @@
 import { METRIC_KIND_LABEL, type Metric } from "@/content/projects";
+import type { Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionary";
 
-export function MetricCard({ metric }: { metric: Metric }) {
-  const kindLabel = METRIC_KIND_LABEL[metric.kind];
+export function MetricCard({ metric, locale }: { metric: Metric; locale: Locale }) {
+  const kindLabel = METRIC_KIND_LABEL[locale][metric.kind];
   const hasValue = metric.value || (metric.before && metric.after);
   const simulated = metric.kind === "simulated";
 
@@ -31,7 +33,7 @@ export function MetricCard({ metric }: { metric: Metric }) {
           <p className="texto-degradado text-4xl font-bold tracking-tight">{metric.value}</p>
         )
       ) : (
-        <p className="text-2xl font-semibold text-muted/60">Pending</p>
+        <p className="text-2xl font-semibold text-muted/60">{getDictionary(locale).case.pending}</p>
       )}
       <p className="mt-2 text-sm text-muted">{metric.label}</p>
       {metric.note && <p className="mt-1 text-xs text-muted/80">{metric.note}</p>}

@@ -1,11 +1,19 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ProjectCard } from "@/components/project-card";
-import { experience } from "@/content/experience";
-import { profile } from "@/content/profile";
+import { getExperience } from "@/content/experience";
+import { getProfile } from "@/content/profile";
 import { featuredProjects } from "@/content/projects";
+import { isLocale, localePath } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionary";
 
-export default function Home() {
-  const [first, ...rest] = featuredProjects();
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = getDictionary(lang).home;
+  const profile = getProfile(lang);
+  const experience = getExperience(lang);
+  const [first, ...rest] = featuredProjects(lang);
 
   return (
     <>
@@ -38,13 +46,13 @@ export default function Home() {
               href="#case-studies"
               className="rounded-full bg-gradient-to-r from-accent-light via-accent to-accent-deep px-6 py-3 text-sm font-semibold text-on-accent shadow-[0_0_30px_-6px_var(--accent)] transition hover:brightness-110"
             >
-              View case studies
+              {t.viewCases}
             </a>
             <a
               href="#contact"
               className="rounded-full border border-accent/40 bg-surface/60 px-6 py-3 text-sm font-medium transition hover:border-accent hover:text-accent-strong"
             >
-              Contact
+              {t.contact}
             </a>
           </div>
         </div>
@@ -53,25 +61,25 @@ export default function Home() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <section id="case-studies" className="scroll-mt-20 py-12">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="titulo-brillo text-3xl font-semibold">Case studies</h2>
-            <Link href="/projects" className="text-sm font-medium text-accent-strong hover:text-accent">
-              All projects →
+            <h2 className="titulo-brillo text-3xl font-semibold">{t.caseStudies}</h2>
+            <Link href={localePath(lang, "/projects")} className="text-sm font-medium text-accent-strong hover:text-accent">
+              {t.allProjects}
             </Link>
           </div>
           <div className="mt-8 grid gap-6 sm:grid-cols-3">
             {first && (
               <div className="sm:col-span-3">
-                <ProjectCard project={first} highlight />
+                <ProjectCard project={first} locale={lang} highlight />
               </div>
             )}
             {rest.map((project) => (
-              <ProjectCard key={project.slug} project={project} />
+              <ProjectCard key={project.slug} project={project} locale={lang} />
             ))}
           </div>
         </section>
 
         <section id="experience" className="scroll-mt-20 py-12">
-          <h2 className="titulo-brillo text-3xl font-semibold">Experience</h2>
+          <h2 className="titulo-brillo text-3xl font-semibold">{t.experience}</h2>
           <ol className="mt-8 divide-y divide-border border-y border-border">
             {experience.map((job) => (
               <li key={job.company} className="grid gap-2 py-5 sm:grid-cols-[14rem_1fr] sm:gap-6">
@@ -97,9 +105,9 @@ export default function Home() {
         <section id="contact" className="scroll-mt-20 py-12">
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-accent-light via-accent to-accent-deep p-8 text-on-accent sm:p-12">
             <div aria-hidden className="pointer-events-none absolute -right-20 -bottom-24 h-72 w-72 rounded-full bg-black/25 blur-3xl" />
-            <h2 className="relative text-3xl font-semibold">Let’s talk</h2>
+            <h2 className="relative text-3xl font-semibold">{t.letsTalk}</h2>
             <p className="relative mt-4 max-w-xl font-medium text-on-accent/80">
-              {profile.location} · {profile.availability}. Open to Product Owner roles in fintech and payments.
+              {profile.location} · {profile.availability}. {t.openTo}
             </p>
             <div className="relative mt-6 flex flex-wrap gap-3 text-sm">
               {profile.links.map((link) => (

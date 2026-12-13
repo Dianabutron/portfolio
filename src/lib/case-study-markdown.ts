@@ -49,7 +49,7 @@ export async function loadCaseStudyDocument(slug: string, file: string, repoUrl?
   source = source
     .replace(/^# .*\n/, "")
     .replace(FRAMING_NOTE, "")
-    .replace(/^\*Case: .*\*$/m, "")
+    .replace(/^\*(Case|Caso): .*\*$/m, "")
     .trim();
 
   // Relative links (not images) → the file in the case repository, or plain text without one.

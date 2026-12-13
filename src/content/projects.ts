@@ -7,6 +7,9 @@
  * - Only real-world outcomes (client or user data) use kind "business".
  */
 
+import type { Locale } from "@/i18n/config";
+import { projectsEs } from "./projects.es";
+
 export type MetricKind = "business" | "simulated" | "analysis" | "test";
 
 export type Metric = {
@@ -64,19 +67,29 @@ export type Project = {
   documents?: CaseDocument[];
 };
 
-export const INDEPENDENT_NOTE =
-  "Independent product exercise. Built with public and synthetic data; not affiliated with any employer.";
+export const INDEPENDENT_NOTE: Record<Locale, string> = {
+  en: "Independent product exercise. Built with public and synthetic data; not affiliated with any employer.",
+  es: "Ejercicio de producto independiente. Construido con datos públicos y sintéticos; sin relación con ningún empleador.",
+};
 
-export const METRIC_KIND_LABEL: Record<MetricKind, string | null> = {
-  business: null,
-  simulated: "Simulated · not a business result",
-  analysis: "Analysis metric",
-  test: "Measured in test runs",
+export const METRIC_KIND_LABEL: Record<Locale, Record<MetricKind, string | null>> = {
+  en: {
+    business: null,
+    simulated: "Simulated · not a business result",
+    analysis: "Analysis metric",
+    test: "Measured in test runs",
+  },
+  es: {
+    business: null,
+    simulated: "Simulado · no es un resultado de negocio",
+    analysis: "Métrica de análisis",
+    test: "Medido en pruebas",
+  },
 };
 
 const PENDING = "To be defined";
 
-export const projects: Project[] = [
+const projects: Project[] = [
   {
     slug: "challenger-wallet",
     title: "A challenger mobile wallet for Bolivia",
@@ -404,13 +417,23 @@ export const FEATURED_SLUGS = [
   "ai-requirements-tool",
 ] as const;
 
-export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+/** Slugs of every project, for static generation. */
+export const projectSlugs = () => projects.map((p) => p.slug);
 
-export const featuredProjects = () =>
-  FEATURED_SLUGS.map((slug) => getProject(slug)!).filter(Boolean);
+function localize(project: Project, locale: Locale): Project {
+  return locale === "es" ? { ...project, ...projectsEs[project.slug] } : project;
+}
+
+export const getProject = (slug: string, locale: Locale) => {
+  const project = projects.find((p) => p.slug === slug);
+  return project && localize(project, locale);
+};
+
+export const featuredProjects = (locale: Locale) =>
+  FEATURED_SLUGS.map((slug) => getProject(slug, locale)!).filter(Boolean);
 
 /** Featured first (in home order), then the rest in catalog order. */
-export const allProjectsOrdered = () => [
-  ...featuredProjects(),
-  ...projects.filter((p) => !(FEATURED_SLUGS as readonly string[]).includes(p.slug)),
+export const allProjectsOrdered = (locale: Locale) => [
+  ...featuredProjects(locale),
+  ...projects.filter((p) => !(FEATURED_SLUGS as readonly string[]).includes(p.slug)).map((p) => localize(p, locale)),
 ];

@@ -1,8 +1,6 @@
 "use client";
 
-const LABEL = "Toggle light and dark mode";
-
-export function ThemeToggle() {
+export function ThemeToggle({ label }: { label: string }) {
   const toggle = () => {
     const root = document.documentElement;
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -16,8 +14,8 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={LABEL}
-      title={LABEL}
+      aria-label={label}
+      title={label}
       className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border text-muted transition hover:border-accent hover:text-accent-strong"
     >
       {/* Moon: shown in light mode */}

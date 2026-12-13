@@ -4,16 +4,19 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { CaseMarkdown, SubHeading } from "@/components/case-markdown";
 import { MetricCard } from "@/components/metric-card";
-import { getProject, INDEPENDENT_NOTE, projects, type Project, type SectionKey } from "@/content/projects";
-import { loadCaseStudyDocument } from "@/lib/case-study-markdown";
+import { getProject, INDEPENDENT_NOTE, projectSlugs, type Project, type SectionKey } from "@/content/projects";
+import { isLocale, localePath, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionary";
+import { loadCaseStudyDocument, type MarkdownPart } from "@/lib/case-study-markdown";
 
 export async function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  return projectSlugs().map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const project = getProject(slug);
+export async function generateMetadata({ params }: PageProps<"/[lang]/projects/[slug]">): Promise<Metadata> {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) return {};
+  const project = getProject(slug, lang);
   if (!project) return {};
   return { title: project.title, description: project.summary };
 }
@@ -42,23 +45,25 @@ function Paragraphs({ items, draft }: { items: string[]; draft: boolean }) {
   );
 }
 
-const SECTION_TITLES: Record<SectionKey, string> = {
-  context: "Context",
-  problem: "Problem",
-  discovery: "Discovery",
-  decisions: "Decisions & trade-offs",
-  results: "Results",
-  learnings: "Learnings & next steps",
-};
+/** Spanish documents sit in an "es" folder next to the English ones: docs/01-x.md → docs/es/01-x.md. */
+const localizedFile = (file: string, locale: Locale) =>
+  locale === "en" ? file : file.replace(/([^/]+)$/, `${locale}/$1`);
 
-/** Renders the Markdown documents of a case into the template sections they are mapped to. */
-async function renderDocuments(project: Project) {
+/**
+ * Renders the Markdown documents of a case into the template sections they are mapped to.
+ * Parts are found by heading number, or by English heading text; a translated document
+ * keeps the same headings in the same order, so its part is the one at the same position.
+ */
+async function renderDocuments(project: Project, locale: Locale, sectionTitles: Record<SectionKey, string>) {
   const bySection: Partial<Record<SectionKey, ReactNode[]>> = {};
   const appendix: ReactNode[] = [];
   const push = (key: SectionKey, node: ReactNode) => (bySection[key] ??= []).push(node);
 
   for (const doc of project.documents ?? []) {
-    const { intro, parts, svgs } = await loadCaseStudyDocument(project.slug, doc.file, project.repo);
+    const english = await loadCaseStudyDocument(project.slug, doc.file, project.repo);
+    const { intro, parts, svgs } =
+      locale === "en" ? english : await loadCaseStudyDocument(project.slug, localizedFile(doc.file, locale), project.repo);
+    const byHeading = (heading: string): MarkdownPart | undefined => parts[english.parts.findIndex((p) => p.heading === heading)];
     if (doc.introIn && intro) {
       push(
         doc.introIn,
@@ -69,19 +74,19 @@ async function renderDocuments(project: Project) {
     }
     for (const [key, refs] of Object.entries(doc.sections) as [SectionKey, (number | string)[]][]) {
       for (const n of refs) {
-        const part = parts.find((p) => (typeof n === "number" ? p.number === n : p.heading === n));
+        const part = typeof n === "number" ? parts.find((p) => p.number === n) : byHeading(n);
         if (!part) continue;
         push(
           key,
           <div key={`${doc.file}-${n}`} className="mt-12 first:mt-0">
-            {part.heading !== SECTION_TITLES[key] && <SubHeading>{part.heading}</SubHeading>}
+            {part.heading !== sectionTitles[key] && <SubHeading>{part.heading}</SubHeading>}
             <CaseMarkdown svgs={svgs}>{part.body}</CaseMarkdown>
           </div>,
         );
       }
     }
     for (const heading of doc.appendix ?? []) {
-      const part = parts.find((p) => p.heading === heading);
+      const part = byHeading(heading);
       if (part) {
         appendix.push(
           <div key={`${doc.file}-${heading}`} className="text-sm">
@@ -94,26 +99,29 @@ async function renderDocuments(project: Project) {
   return { bySection, appendix };
 }
 
-export default async function CaseStudyPage({ params }: PageProps<"/projects/[slug]">) {
-  const { slug } = await params;
-  const project = getProject(slug);
+export default async function CaseStudyPage({ params }: PageProps<"/[lang]/projects/[slug]">) {
+  const { lang, slug } = await params;
+  if (!isLocale(lang)) notFound();
+  const project = getProject(slug, lang);
   if (!project) notFound();
+  const t = getDictionary(lang).case;
+  const SECTION_TITLES = t.sections;
   const draft = project.status === "draft";
-  const { bySection, appendix } = await renderDocuments(project);
+  const { bySection, appendix } = await renderDocuments(project, lang, SECTION_TITLES);
   const body = (key: SectionKey, fallback: ReactNode) =>
     bySection[key] ? <div className="max-w-3xl">{bySection[key]}</div> : fallback;
 
   const facts = [
-    { label: "Role", value: project.role },
-    { label: "Type", value: project.type },
-    { label: "Duration", value: project.duration },
-    { label: "Outcome", value: project.outcome },
+    { label: t.facts.role, value: project.role },
+    { label: t.facts.type, value: project.type },
+    { label: t.facts.duration, value: project.duration },
+    { label: t.facts.outcome, value: project.outcome },
   ];
 
   return (
     <article className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-      <Link href="/projects" className="text-sm text-muted hover:text-accent-strong">
-        ← All projects
+      <Link href={localePath(lang, "/projects")} className="text-sm text-muted hover:text-accent-strong">
+        {t.back}
       </Link>
 
       {/* Name + one sentence */}
@@ -135,7 +143,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
       {/* Framing note (independent exercises only) */}
       {project.independent && (
         <p className="mt-4 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm text-accent-strong">
-          {INDEPENDENT_NOTE}
+          {INDEPENDENT_NOTE[lang]}
         </p>
       )}
 
@@ -155,14 +163,13 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
           </span>
         ))}
         <a href="#results" className="ml-auto text-sm font-medium text-accent-strong hover:text-accent">
-          Jump to results ↓
+          {t.jumpToResults}
         </a>
       </div>
 
       {draft && (
         <p className="mt-8 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-muted">
-          <span className="font-semibold text-foreground">Case study in progress.</span> Sections in dashed boxes
-          are still an outline of what they will cover.
+          <span className="font-semibold text-foreground">{t.draft}</span> {t.draftNote}
         </p>
       )}
 
@@ -185,7 +192,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
             >
               <p className={`font-medium ${draft ? "text-muted italic" : ""}`}>{d.decision}</p>
               <p className="mt-2 text-sm text-muted">
-                <span className="font-medium text-accent-strong">Trade-off: </span>
+                <span className="font-medium text-accent-strong">{t.tradeoff}</span>
                 {d.tradeoff}
               </p>
             </li>
@@ -195,14 +202,14 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
       <Section id="results" title={SECTION_TITLES.results}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {project.results.map((m) => (
-            <MetricCard key={m.label} metric={m} />
+            <MetricCard key={m.label} metric={m} locale={lang} />
           ))}
         </div>
         {bySection.results && <div className="mt-12 max-w-3xl">{bySection.results}</div>}
         {project.testimonial &&
           (project.testimonial === "pending" ? (
             <p className="mt-6 rounded-2xl border border-dashed border-border p-5 text-sm text-muted italic">
-              Client testimonial — pending.
+              {t.testimonialPending}
             </p>
           ) : (
             <figure className="mt-6 rounded-2xl border border-border bg-surface p-6">
@@ -216,7 +223,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
       </Section>
       {appendix.length > 0 && (
         <section id="sources" className="scroll-mt-20 border-t border-border py-10">
-          <h2 className="text-lg font-semibold">Sources</h2>
+          <h2 className="text-lg font-semibold">{t.sources}</h2>
           <div className="mt-4 max-w-3xl">{appendix}</div>
         </section>
       )}

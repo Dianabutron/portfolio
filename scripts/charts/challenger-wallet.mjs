@@ -114,8 +114,8 @@ function chartGrouped({ label, categories, series, max, step, fmt, valueFmt, uni
 }
 
 const charts = {
-  "01-valor-billetera-movil.svg": chartValue(),
-  "02-operaciones-por-instrumento.svg": chartGrouped({
+  "01-wallet-value.svg": chartValue(),
+  "02-transactions-by-instrument.svg": chartGrouped({
     label:
       "Transactions by instrument in Bolivia, 2022 vs 2025, in millions: electronic fund transfers 141.1 to 1,036.4; mobile wallet 62.4 to 691.3; electronic cards 83.3 to 76.6.",
     categories: ["Electronic transfers", "Mobile wallet", "Electronic cards"],
@@ -130,7 +130,7 @@ const charts = {
     unit: " million transactions",
     labelSeries: [0, 1],
   }),
-  "04-participacion-pagos-minoristas.svg": chartGrouped({
+  "04-retail-payment-share.svg": chartGrouped({
     label:
       "Mobile wallet share of retail payments in Bolivia: share of transactions 37.0% in H1 2025 and 41.8% in H1 2026; share of value 4.2% and 7.7%.",
     categories: ["Share of transactions", "Share of value"],
